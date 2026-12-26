@@ -26,6 +26,10 @@ export async function createEntry(entry: NewEntry): Promise<Entry> {
   if (before) return before;
 
   const { text, language } = await createTranscript(clientId);
+  // They may have deleted all their data while this was on its way
+  if (!saved.get().books.some((book) => book.id === bookId)) {
+    throw new ApiError('not_found', 'This book does not exist.', false);
+  }
   const sentTwice = find();
   if (sentTwice) return sentTwice;
 

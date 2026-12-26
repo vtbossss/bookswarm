@@ -32,6 +32,12 @@ async function createReader(): Promise<string> {
   return token;
 }
 
+/** The next call starts as somebody new */
+export async function forgetReader(): Promise<void> {
+  await storage.remove(TOKEN_KEY);
+  pending = null;
+}
+
 /** Runs a call as this reader. If the backend no longer knows them, starts again as new */
 export async function asReader<T>(
   call: (headers: { Authorization: string }) => Promise<T>,
