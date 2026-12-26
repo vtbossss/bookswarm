@@ -246,15 +246,17 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 
 Works with one user, with no account. Three samples are on the whiteboard.
 
-- [ ] 6.1 After an entry, ask "Any line that stayed with you?" Say it or type it
-- [ ] 6.2 Card with the line, the reader's own thought, the book and author, and Blurt
-- [ ] 6.3 **Look:** themes that set background, colours and font. Start with Tense,
+- [ ] 6.1 After an entry, ask "Any line that stayed with you?" Say it or type it. Typing works,
+      from the share button on an entry. Saying it waits for the backend side (6.1 there)
+- [x] 6.2 Card with the line, the reader's own thought, the book and author, and Blurt
+- [x] 6.3 **Look:** themes that set background, colours and font. Start with Tense,
       Romantic and Classic
-- [ ] 6.4 **Words:** the line alone, or with their thought in their language
-- [ ] 6.5 **Shape:** tall for stories and status, square for posts and chats
-- [ ] 6.6 Save as a picture and share to any app: Instagram, WhatsApp, X, LinkedIn
-- [ ] 6.7 On web, download the picture where sharing is not available
-- [ ] 6.8 Keep the line short, and always name the book and author
+- [x] 6.4 **Words:** the line alone, their thought alone, or both, in their language
+- [x] 6.5 **Shape:** tall for stories and status, square for posts and chats
+- [ ] 6.6 Save as a picture and share to any app: Instagram, WhatsApp, X, LinkedIn. Built.
+      Still to check on a real phone
+- [x] 6.7 On web, download the picture where sharing is not available
+- [x] 6.8 Keep the line short, and always name the book and author
 
 # Phase 7: More ways in
 
@@ -339,6 +341,7 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** Sharing card: three looks, two shapes, and a picture to share or download.
 - **Dec 27:** First time: a sample story with a ready recap, on the first screen.
 - **Dec 27:** Settings: recap language, letters, theme, what happens to a voice, and delete my
   data.
