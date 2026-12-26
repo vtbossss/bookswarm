@@ -8,7 +8,16 @@ export EXPO_NO_TELEMETRY := 1
 
 CLIENT := ../../packages/api-client
 
-.PHONY: app-setup app-dev app-web app-android app-check app-lint app-fix app-test app-build-web
+define FULL_ADDRESS
+const fs = require('fs');
+const page = 'dist/index.html';
+const url = process.argv[1].replace(/\/$$/, '');
+fs.writeFileSync(page, fs.readFileSync(page, 'utf8')
+  .replace('content="/link-preview.png"', `content="$${url}/link-preview.png"`));
+endef
+export FULL_ADDRESS
+
+.PHONY: app-setup app-dev app-web app-android app-check app-lint app-fix app-test app-build-web app-build-android
 
 ##@ App
 app-setup: ## Install what the app needs
@@ -45,6 +54,16 @@ app-test: ## App tests. Free, and works offline
 app-build-web: ## Build the web app into apps/client/dist
 	@$(MAKE) app-installed
 	@npx expo export --platform web --clear
+	@[ -z "$(WEB_URL)" ] || node -e "$$FULL_ADDRESS" "$(WEB_URL)"
+	@[ -n "$(WEB_URL)" ] || echo "Link previews need the public address: make app-build-web WEB_URL=https://..."
+
+app-build-android: ## Build an Android app file into apps/client/dist. Needs Android Studio
+	@$(MAKE) app-installed
+	@[ -n "$$ANDROID_HOME" ] || { echo "Install Android Studio, then set ANDROID_HOME. Or take the file from the Android check on GitHub."; exit 1; }
+	@npx expo prebuild --platform android --clean --no-install
+	@cd android && ./gradlew assembleRelease --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+	@mkdir -p dist && cp android/app/build/outputs/apk/release/app-release.apk dist/blurt.apk
+	@echo "The app file is apps/client/dist/blurt.apk"
 
 .PHONY: app-installed
 app-installed:

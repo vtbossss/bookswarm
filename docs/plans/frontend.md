@@ -223,8 +223,10 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 **Done when:** a stranger can open the link or install the app and finish the flow.
 
 - [ ] 5.1 Host the web app on HTTPS, and give the backend side its address
-- [ ] 5.2 Build an Android app file that installs on a phone without our laptops
-- [ ] 5.3 App name, icon, splash screen and link preview
+- [ ] 5.2 Build an Android app file that installs on a phone without our laptops.
+      GitHub builds it. Still to install on a real phone
+- [x] 5.3 App name, icon, splash screen and link preview. The icon is Three Spines from the
+      logo shortlist, until the logo is chosen
 - [ ] 5.4 Go through every loading, empty, error and offline state
 - [ ] 5.5 Test on a small cheap Android phone, on mobile data, in a noisy room
 - [ ] 5.6 Watch 3 to 5 people use it without helping. Fix what stops them
@@ -330,6 +332,8 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** GitHub builds the Android app file. The app has an icon, a splash screen and a
+  link preview.
 - **Dec 27:** The recorder and the outbox are now checked in every order of taps, answers,
   failures and closing the app, not only in the orders we thought of. It found two real
   faults: a recording was called safe before it was on the disk, and a fast cancel and start

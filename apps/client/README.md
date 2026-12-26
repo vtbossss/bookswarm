@@ -5,7 +5,8 @@ landscape first.
 
 ```text
 client/
-├── assets/                  Icons and images
+├── assets/                  Icons. The drawings behind them are in assets/logo
+├── public/                  The web page around the app, and the link preview picture
 └── src/
     ├── app/                 Screens and navigation only
     │   └── (tabs)/          The four screens in the menu
@@ -43,7 +44,19 @@ Run these from the top folder. New here? Start with
 | `make app-android` | Open the app on an Android phone or emulator |
 | `make app-check` | Style, types and tests |
 | `make app-fix` | Fix style |
-| `make app-build-web` | Build the web app into `apps/client/dist` |
+| `make app-build-web WEB_URL=https://...` | Build the web app into `apps/client/dist` |
+| `make app-build-android` | Build `blurt.apk` into `apps/client/dist`. Needs Android Studio |
+
+## The Android app file
+
+GitHub builds it, so nobody needs Android Studio: open **Actions**, then **Android**, pick a
+run, and download `blurt-android`. It runs when the app's settings change, and after each
+merge to `main`. To start one by hand, use **Run workflow**.
+
+- It needs the backend's public address. Set `EXPO_PUBLIC_API_URL` under **Settings**,
+  **Secrets and variables**, **Actions**, **Variables**. It is not a secret. Until then, the
+  app opens and records, but cannot send.
+- It is signed with a test key. It installs on any phone, but not from the Play Store.
 
 ## How to
 
