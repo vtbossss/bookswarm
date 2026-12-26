@@ -9,6 +9,7 @@ import { removeRecording } from '@/lib/recordings';
 jest.mock('@/lib/recordings', () => ({
   keepRecording: jest.fn(async () => {}),
   removeRecording: jest.fn(async () => {}),
+  keepOnly: jest.fn(async () => {}),
 }));
 jest.mock('@/lib/api/transcripts', () => ({ createTranscript: jest.fn() }));
 

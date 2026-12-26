@@ -25,7 +25,7 @@ export async function addBook(match: BookMatch): Promise<Book> {
   );
   if (existing) return existing;
   const id = randomUUID();
-  saved.set((all) => ({
+  await saved.set((all) => ({
     ...all,
     books: [...all.books, { ...match, id, created_at: new Date().toISOString() }],
   }));

@@ -12,6 +12,7 @@ export const loadPersisted = () => Promise.all(stores.map((store) => store.load(
 export function persisted<T>(key: string, initial: T) {
   let value = initial;
   const listeners = new Set<() => void>();
+  let writing = Promise.resolve();
 
   const store = {
     load: async () => {
@@ -23,11 +24,14 @@ export function persisted<T>(key: string, initial: T) {
       }
     },
     get: () => value,
-    set: (change: (current: T) => T) => {
+    /** Shows the change at once. Wait for the promise only if it must survive a crash */
+    set: (change: (current: T) => T): Promise<void> => {
       value = change(value);
       listeners.forEach((listener) => listener());
       // If it cannot be saved, it still holds until the app closes
-      AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
+      const text = JSON.stringify(value);
+      writing = writing.then(() => AsyncStorage.setItem(key, text)).catch(() => {});
+      return writing;
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener);

@@ -70,21 +70,13 @@ export function TalkPanel({ book, onSaid, onCancel, top }: Props) {
     return () => clearTimeout(timer);
   }, [asked, begin]);
 
-  // Opening another tab while talking keeps what was said, and turns the microphone off
-  const finishNow = useRef(finish);
-  const talking = useRef(false);
+  // Opening another tab while talking keeps what was said. Either way the microphone goes
+  // off, also when it was only about to start
+  const leave = useRef(cancel);
   useEffect(() => {
-    finishNow.current = finish;
-    talking.current = phase === 'recording';
+    leave.current = phase === 'recording' ? finish : cancel;
   });
-  useFocusEffect(
-    useCallback(
-      () => () => {
-        if (talking.current) finishNow.current();
-      },
-      [],
-    ),
-  );
+  useFocusEffect(useCallback(() => () => leave.current(), []));
 
   const focused = useIsFocused();
   useSpaceKey(
