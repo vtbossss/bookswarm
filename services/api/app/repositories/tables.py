@@ -1,9 +1,9 @@
 """Database tables. After a change here, run `make db-migration name=...`."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, MetaData, String, func
+from sqlalchemy import Date, DateTime, ForeignKey, MetaData, String, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -69,3 +69,14 @@ class SarvamCallRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+
+
+class SpeechUse(Base):
+    """Seconds of speech used in a day, for the daily limits. Old days are deleted."""
+
+    __tablename__ = "speech_use"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    # A reader's ID, or "everyone"
+    who: Mapped[str] = mapped_column(primary_key=True)
+    seconds: Mapped[float]

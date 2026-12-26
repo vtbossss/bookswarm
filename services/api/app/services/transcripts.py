@@ -2,17 +2,35 @@
 
 import asyncio
 from collections import Counter
+from contextlib import AbstractAsyncContextManager, nullcontext
+from uuid import UUID
 
 from app.clients.sarvam import Sarvam, Transcript
 from app.core.errors import ApiError
+from app.repositories.database import Sessions
 from app.services import audio
+from app.services.limits import SpeechLimits, count_speech
 
 
-async def transcribe(sarvam: Sarvam, recording: bytes, max_seconds: int) -> Transcript:
+async def transcribe(
+    sarvam: Sarvam,
+    sessions: Sessions,
+    limits: SpeechLimits,
+    reader_id: UUID,
+    recording: bytes,
+    max_seconds: int,
+) -> Transcript:
     parts = await asyncio.to_thread(audio.prepare, recording, max_seconds)
+    counted: AbstractAsyncContextManager[None]
+    if sarvam.fake:
+        # Free, so there is nothing to count
+        counted = nullcontext()
+    else:
+        seconds = sum(audio.seconds(part) for part in parts)
+        counted = count_speech(sessions, limits, reader_id, seconds)
     try:
         # If one part fails, the group stops the others, so they do not try again for nothing
-        async with asyncio.TaskGroup() as group:
+        async with counted, asyncio.TaskGroup() as group:
             tasks = [
                 group.create_task(sarvam.transcribe(audio.to_wav(part), audio.seconds(part)))
                 for part in parts

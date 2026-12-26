@@ -46,7 +46,7 @@ class Sarvam:
         self, key: str, transport: httpx2.AsyncBaseTransport | None = None, *, fake: bool = False
     ) -> None:
         self._has_key = bool(key)
-        self._fake = fake
+        self.fake = fake
         self._http = httpx2.AsyncClient(
             base_url=BASE_URL,
             headers={"api-subscription-key": key},
@@ -97,7 +97,7 @@ class Sarvam:
             logger.warning("There is no Sarvam key. Run: make config")
             raise _unavailable(retry=False)
         for last_try in (False, True):
-            call = SarvamCall(job=job, model=model, fake=self._fake, unit=unit, amount_in=amount)
+            call = SarvamCall(job=job, model=model, fake=self.fake, unit=unit, amount_in=amount)
             try:
                 response = await self._send(call, path, files, data)
             except httpx2.TransportError as error:

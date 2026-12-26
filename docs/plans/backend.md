@@ -14,8 +14,8 @@
   logs leave out private words. Left, with the frontend lead: a fresh setup (0.20)
 - **Working on:** phase 1. Recordings up to 3 minutes work with the fake Sarvam, which can
   also fail on purpose. Each request and Sarvam call leaves a row of numbers, and
-  `make dashboard` shows them on a laptop. The reader's settings work too (1.8). Next: the
-  server (1.9)
+  `make dashboard` shows them on a laptop. The reader's settings work too (1.8). Daily limits
+  now protect our Sarvam credits, so the backend can go online. Next: the server (1.9)
 - **Started early, for hackathon Checkpoint 2:** `POST /v1/transcripts` (1.8). It needs
   a reader's token. It worked with the real Sarvam on a computer-made Hindi M4A clip and on
   QuickTime recordings from a Mac. That was before we converted and split recordings, so
@@ -43,6 +43,9 @@
 - [ ] Test recordings made by the app, from Android and from Chrome: one of about 10 seconds
       and one of about 50 seconds each. Send them privately, never through this repo.
 - [ ] The web app's address once it is hosted, so the API can allow it.
+- [ ] A yes to `daily_limit` also meaning "too many new guests from this internet address
+      today". The [API contract](../api-contract.md#error-codes) says only "Too many AI calls
+      today". The app shows the message either way.
 - [x] One more error code, `server_error`, for when the backend itself breaks. Agreed on
       Dec 26.
 - [ ] Lint, types and a `make` command for everything on the app side, in
@@ -67,6 +70,11 @@
 - `POST /v1/transcripts` turns a recording of up to 3 minutes into `text` and `language`. Send
   it as a form file called `audio`, with the token. On a laptop it gives ready-made answers in
   five languages, so it is free. `make api-real` uses the real Sarvam.
+- Daily limits: 10 minutes of speech for each reader, and 60 minutes for everyone together. Over
+  that, `POST /v1/transcripts` gives `daily_limit` with status 429, and `retry` is false. Show
+  the message, and keep the recording. A new day starts at midnight in India. The fake Sarvam is
+  not counted. `POST /v1/readers` gives the same code after 100 new guests from one internet
+  address in a day.
 - `make api-fake answer=slow` shows what the app does when Sarvam fails. It also takes
   `silence`, `busy`, `unreachable` and `no_credits`. `make dev` goes back to normal.
 - The web app can call us from `http://localhost:8081`, with the token. The live address goes
@@ -150,7 +158,8 @@ Our credits are limited, so every call has to earn its place. Prices are on
 - **Send less.** Sarvam 105B gets only the text it needs, with reasoning off, because reasoning
   is billed as output.
 - **Know where credits go.** Record how much each call used, never what was in it.
-- **Limits before links.** No public link calls Sarvam until the daily limits work.
+- **Limits before links.** No public link calls Sarvam until the daily limits work. Today they
+  allow 60 minutes of speech a day in all, which is about ₹30.
 
 The tasks are 0.8, 1.6, 1.11, 1.13, 2.3, 2.5, 2.10, 3.5 to 3.7, 5.8 and 5.12.
 
@@ -192,7 +201,7 @@ rest: numbers we do not record now are lost, but charts can come any time.
 | `books` | `id`, `reader_id`, `title`, `author`, `cover_url`, `catalogue_id`, `last_read_at`, `created_at` |
 | `entries` | `id`, `book_id`, `client_id`, `chapter`, `language`, `transcript`, `takeaways` (JSON), `mood`, `source` (voice or typed), `created_at`, `edited_at` |
 | `recaps` | `id`, `book_id`, `scope`, `language`, `text_spoken`, `text_shown`, `audio_path`, `seconds`, `made_from` (entry IDs), `created_at` |
-| `usage` | `reader_id`, `day`, `ai_calls` |
+| `speech_use` | `day`, `who` (a reader's ID, or "everyone"), `seconds`. For the daily limits. Old days are deleted |
 | `requests` | `id`, `reader_id`, `endpoint`, `status`, `error_code`, `milliseconds`, `created_at` |
 | `sarvam_calls` | `id`, `reader_id`, `job` (speech, takeaways or recap), `model`, `fake`, `language`, `unit` (seconds, characters or tokens), `amount_in`, `amount_out` (tokens only, because they cost more), `result`, `milliseconds`, `created_at` |
 
@@ -323,7 +332,8 @@ under the right book.
       `recap_available` to false
 - [ ] 2.10 Daily limit for each reader and for the whole app, so a public link cannot use
       up our credits. Also limit how many readers one address can create. This must work before
-      any public link calls Sarvam, even if that link comes earlier
+      any public link calls Sarvam, even if that link comes earlier. Done, before 1.9: speech, and
+      new readers. Left: takeaways, and recaps once they exist (phase 3)
 - [ ] 2.11 Remove `POST /v1/transcripts`
 
 **Watch out:** the takeaways step may reword or invent things. Keep about 10 sample
@@ -502,6 +512,10 @@ Build in this order. Each step needs the one before it.
 
 Newest first.
 
+- **Dec 27:** Daily limits come before the server, so a public address cannot use up our credits:
+  10 minutes of speech for each reader and 60 minutes for everyone. We count a recording before
+  sending it, and give the time back if Sarvam did no work. Internet addresses are counted only
+  in memory, never saved.
 - **Dec 27:** Nobody has to pick a language before they speak. Language and script start on
   Automatic, and a reader can choose one later in Settings. The frontend lead still has to agree.
 - **Dec 27:** We will have a private dashboard for credits, errors, speed and use. We chose

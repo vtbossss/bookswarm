@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     dashboard_password: SecretStr = SecretStr("")
     # Agreed in docs/api-contract.md. The app stops recording at the same time
     max_recording_seconds: int = Field(default=180, gt=0)
+    # Protect our Sarvam credits. The fake is free, so these two do not count it. 0 turns
+    # speech off
+    daily_speech_seconds_per_reader: int = Field(default=10 * 60, ge=0)
+    daily_speech_seconds: int = Field(default=60 * 60, ge=0)
+    # High, because many phones on mobile data can share one address
+    daily_guests_per_address: int = Field(default=100, ge=0)
 
     @property
     def sqlalchemy_url(self) -> str:
