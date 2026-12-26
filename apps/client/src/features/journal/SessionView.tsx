@@ -1,6 +1,9 @@
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, type ScrollViewInstance } from 'react-native';
 
+import { Notice } from '@/components/Notice';
+import { isSampleEntry, SAMPLE_ID } from '@/lib/api/sample';
 import type { Book, Entry } from '@/lib/api/types';
 import { space } from '@/lib/theme';
 
@@ -18,6 +21,9 @@ export function SessionView({ book, session, onTalk }: Props) {
   const shown = useRef('');
   const last = session.at(-1);
   const newest = `${last?.kind} ${last?.id}`;
+  const triedTheSample =
+    book.id === SAMPLE_ID &&
+    session.some((item) => item.kind === 'entry' && !isSampleEntry(item.id));
   const [editing, setEditing] = useState<Entry | null>(null);
 
   return (
@@ -44,6 +50,14 @@ export function SessionView({ book, session, onTalk }: Props) {
           ) : (
             <UnsentView key={item.id} item={item} onTalk={onTalk} />
           ),
+        )}
+        {triedTheSample && (
+          <Notice
+            action={{ label: 'Add my book', onPress: () => router.push('/add-book') }}
+          >
+            That is all there is to it. Next time you open the book, Blurt reminds you of
+            what you said. Now add the one you are reading.
+          </Notice>
         )}
       </ScrollView>
       {editing && (

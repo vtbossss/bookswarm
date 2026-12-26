@@ -25,7 +25,7 @@ import { RecapPanel } from '@/features/recap';
 import type { Book } from '@/lib/api/types';
 import { currentBookId } from '@/lib/currentBook';
 import { chapterLabel } from '@/lib/place';
-import { useCurrentBook, useEntries } from '@/lib/queries';
+import { useAddSampleBook, useCurrentBook, useEntries } from '@/lib/queries';
 import { askToTalk, closeRecap, openRecap, useStage } from '@/lib/stage';
 import { radius, space, squareCorner, useTheme } from '@/lib/theme';
 import { dayOf } from '@/lib/time';
@@ -55,6 +55,7 @@ function FirstBook() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState('');
+  const sample = useAddSampleBook();
   const find = () => router.push({ pathname: '/add-book', params: { q: title.trim() } });
 
   return (
@@ -105,6 +106,13 @@ function FirstBook() {
             />
             <GlassButton icon="find" label="Find" iconOnly onPress={find} />
           </View>
+          <GlassButton
+            icon="play"
+            label="Try it with a short story"
+            disabled={sample.isPending}
+            // Hearing a recap shows what Blurt is for faster than words can
+            onPress={() => sample.mutate(undefined, { onSuccess: () => openRecap(wide) })}
+          />
         </View>
       </SilkStage>
     </View>

@@ -209,12 +209,14 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 **First time**
 
 - 4.6 is dropped. Nobody picks a language before they speak
-- [ ] 4.7 Hear a ready recap straight away. The audio is inside the app, so it is instant
-- [ ] 4.8 Open a sample book that already has entries
-- [ ] 4.9 Tap to talk, and say what stuck
-- [ ] 4.10 Hear your own recap, then "Now add your book"
+- [ ] 4.7 Hear a ready recap straight away. The audio is inside the app, so it is instant.
+      The recap opens in one tap. Left: the audio, from the backend side
+- [x] 4.8 Open a sample book that already has entries. It leaves the shelf once there is a
+      real book
+- [x] 4.9 Tap to talk, and say what stuck
+- [x] 4.10 See your own words in the session, then "Add my book"
 - [ ] 4.11 Skip on every step, and replay it later from Settings
-- [ ] 4.12 If they do not speak or the mic is refused, play the ready example
+- [x] 4.12 If they do not speak or the mic is refused, play the ready example
 
 **Settings**
 
@@ -329,13 +331,15 @@ Build in this order, together with the backend.
 
 - Side menu or top bar on the web? The side menu is built
 - The logo and app icon
-- Is the sample story The Monkey and the Crocodile?
+- Is the sample story The Monkey and the Crocodile? It is built with that story, in Hinglish,
+  in `src/lib/api/sample.ts`. Both leads still have to say yes
 - Where is the web app hosted?
 
 ## Log
 
 Newest first.
 
+- **Dec 27:** First time: a sample story with a ready recap, on the first screen.
 - **Dec 27:** Settings: recap language, letters, theme, what happens to a voice, and delete my
   data.
 - **Dec 27:** GitHub builds the Android app file. The app has an icon, a splash screen and a

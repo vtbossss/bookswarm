@@ -6,6 +6,7 @@
  */
 import { persisted } from '@/lib/persisted';
 
+import { SAMPLE_ID } from './sample';
 import type { Book, BookMatch, Entry } from './types';
 
 type SavedBook = BookMatch & { id: string; created_at: string };
@@ -17,7 +18,9 @@ export const saved = persisted<{ books: SavedBook[]; entries: SavedEntry[] }>(
 );
 
 export function booksWithEntries(): Book[] {
-  const { books, entries } = saved.get();
+  const { books: all, entries } = saved.get();
+  const own = all.filter((book) => book.id !== SAMPLE_ID);
+  const books = own.length > 0 ? own : all;
   return books
     .map(({ created_at, ...book }) => {
       const own = entries.filter((entry) => entry.book_id === book.id);
