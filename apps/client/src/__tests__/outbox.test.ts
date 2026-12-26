@@ -3,7 +3,7 @@ import { addBook, listBooks } from '@/lib/api/books';
 import { listEntries } from '@/lib/api/entries';
 import { createRecap } from '@/lib/api/recaps';
 import { createTranscript } from '@/lib/api/transcripts';
-import { say, send } from '@/lib/outbox';
+import { openOutbox, say, send } from '@/lib/outbox';
 import { removeRecording } from '@/lib/recordings';
 
 jest.mock('@/lib/recordings', () => ({
@@ -48,4 +48,17 @@ test('a failed recording is kept, and can be sent again without saving it twice'
   expect(await listEntries(book.id)).toHaveLength(1);
   // Once for the failure and once for both taps, because each one can cost credits
   expect(transcribe).toHaveBeenCalledTimes(2);
+});
+
+test('after a daily limit, the recording waits and is sent when the app opens again', async () => {
+  const book = await newBook('Gaban');
+  transcribe.mockRejectedValueOnce(new ApiError('daily_limit', '', false));
+  await say({ uri: 'blob:3', seconds: 4, book_id: book.id, chapter: '1' });
+  await settle();
+  expect(removeRecording).not.toHaveBeenCalled();
+
+  transcribe.mockResolvedValue({ text: 'Next day.', language: 'en-IN' });
+  await openOutbox();
+  await settle();
+  expect(await listEntries(book.id)).toHaveLength(1);
 });

@@ -45,6 +45,9 @@ The frontend lead still has to confirm these.
 - A new reading session after a gap of 3 hours: suggested yes. The app already does this.
 - No language question on first use: suggested yes. Built that way, with an Automatic choice
   in Settings.
+- `daily_limit` also for too many new guests from one address: suggested yes. The app needs no
+  change for it. After any daily limit, the app keeps the recording and sends it again by
+  itself the next time it opens.
 - `server_error` in the contract: in use, and the app shows it as "try again".
 - `apps/client/Makefile` has every command you asked for, also `app-build-android`.
 - Test recordings from Android and Chrome (1.10): not made yet. They need a real voice.

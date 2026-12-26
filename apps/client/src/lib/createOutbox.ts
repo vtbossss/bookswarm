@@ -32,10 +32,15 @@ type Outside = {
 
 export type Said = Pick<Unsent, 'book_id' | 'chapter' | 'seconds'> & { uri: string };
 
-const WORTH_RETRYING: ErrorCode[] = ['offline', 'server_error', 'sarvam_unavailable'];
+/** These pass by themselves. A daily limit ends at midnight, and being refused costs nothing */
+const WORTH_RETRYING: ErrorCode[] = [
+  'offline',
+  'server_error',
+  'sarvam_unavailable',
+  'daily_limit',
+];
 
-export const canRetry = (problem: ErrorCode) =>
-  WORTH_RETRYING.includes(problem) || problem === 'daily_limit';
+export const canRetry = (problem: ErrorCode) => WORTH_RETRYING.includes(problem);
 
 /**
  * Carries what people say from the microphone to their journal, without losing a word.
@@ -98,7 +103,7 @@ export function createOutbox({ list, recordings, save, refresh }: Outside) {
       ready = recordings.keepOnly(list.get().map(({ id }) => id)).catch(() => {});
       return ready.then(() => {
         for (const { id, problem } of list.get()) {
-          if (problem === null || WORTH_RETRYING.includes(problem)) void send(id);
+          if (problem === null || canRetry(problem)) void send(id);
         }
       });
     },
