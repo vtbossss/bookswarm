@@ -15,6 +15,7 @@ from app.core.settings import load_settings
 from app.repositories.database import create_engine, create_sessions
 from app.schemas.errors import ErrorResponse
 from app.services import usage
+from app.services.limits import NewGuests, SpeechLimits
 
 set_up_logs()
 
@@ -25,6 +26,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = create_engine(settings.sqlalchemy_url)
     app.state.sessions = create_sessions(app.state.engine)
     app.state.max_recording_seconds = settings.max_recording_seconds
+    app.state.speech_limits = SpeechLimits(
+        each_reader=settings.daily_speech_seconds_per_reader,
+        everyone=settings.daily_speech_seconds,
+    )
+    app.state.new_guests = NewGuests(settings.daily_guests_per_address)
     if settings.sarvam_mode == "fake":
         app.state.sarvam = create_fake_sarvam(settings.fake_sarvam)
     else:

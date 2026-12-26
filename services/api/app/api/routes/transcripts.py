@@ -13,13 +13,19 @@ router = APIRouter(prefix="/v1")
 
 @router.post("/transcripts")
 async def create_transcript(
-    request: Request, _: CurrentReader, audio: UploadFile
+    request: Request, reader: CurrentReader, audio: UploadFile
 ) -> TranscriptResponse:
     """Turn a recording into text. The recording is not saved."""
-    max_seconds: int = request.app.state.max_recording_seconds
+    state = request.app.state
+    max_seconds: int = state.max_recording_seconds
     if audio.size is None or audio.size > MAX_BYTES:
         raise too_long(max_seconds)
     transcript = await transcripts.transcribe(
-        request.app.state.sarvam, await audio.read(), max_seconds
+        state.sarvam,
+        state.sessions,
+        state.speech_limits,
+        reader.id,
+        await audio.read(),
+        max_seconds,
     )
     return TranscriptResponse.model_validate(transcript)

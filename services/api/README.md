@@ -35,6 +35,10 @@ api/
   and a test fails if it can open any other table.
 - `MAX_RECORDING_SECONDS` sets the longest recording we take. Change it together with the
   [API contract](../../docs/api-contract.md) and the app.
+- Daily limits protect our Sarvam credits. `DAILY_SPEECH_SECONDS_PER_READER` is 600,
+  `DAILY_SPEECH_SECONDS` for everyone together is 3600, and `DAILY_GUESTS_PER_ADDRESS` is 100.
+  Setting a speech limit to 0 turns speech off. Calls to the fake Sarvam are not counted. New
+  guests are counted in memory, so run only one backend process.
 - A browser may call the backend only from the addresses in `WEB_ORIGINS`, with commas
   between. On a laptop that is `http://localhost:8081`. On the server, set it in the
   environment.

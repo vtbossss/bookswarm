@@ -10,7 +10,10 @@ router = APIRouter(prefix="/v1")
 @router.post("/readers", status_code=status.HTTP_201_CREATED)
 async def create_reader(request: Request) -> NewReaderResponse:
     """Start as a guest. The token is shown only this once, so the app must keep it."""
-    return NewReaderResponse.model_validate(await readers.create(request.app.state.sessions))
+    state = request.app.state
+    address = request.client.host if request.client else ""
+    reader = await readers.create(state.sessions, state.new_guests, address)
+    return NewReaderResponse.model_validate(reader)
 
 
 @router.get("/me")

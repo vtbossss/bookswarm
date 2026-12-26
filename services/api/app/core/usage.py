@@ -20,6 +20,7 @@ type Result = Literal[
     "no_answer",
     "stopped",
 ]
+MAY_COST: frozenset[Result] = frozenset({"ok", "failed", "no_answer", "stopped"})
 
 
 @dataclass
@@ -43,6 +44,14 @@ class Usage:
     reader_id: UUID | None = None
     error_code: str | None = None
     calls: list[SarvamCall] = field(default_factory=list)
+
+    def speech_seconds_charged(self) -> float:
+        """How much speech Sarvam may have charged for."""
+        return sum(
+            call.amount_in
+            for call in self.calls
+            if call.job == "speech" and call.result in MAY_COST
+        )
 
 
 _current: ContextVar[Usage | None] = ContextVar("usage", default=None)

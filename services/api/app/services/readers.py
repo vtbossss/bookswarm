@@ -10,6 +10,7 @@ from app.core import usage
 from app.repositories import readers
 from app.repositories.database import Sessions
 from app.repositories.tables import Reader
+from app.services.limits import NewGuests
 
 TOKEN_BYTES = 32
 
@@ -21,7 +22,8 @@ class NewReader:
     token: str = field(repr=False)
 
 
-async def create(sessions: Sessions) -> NewReader:
+async def create(sessions: Sessions, new_guests: NewGuests, address: str) -> NewReader:
+    new_guests.add(address)
     token = secrets.token_urlsafe(TOKEN_BYTES)
     reader = await readers.add(sessions, _hash(token))
     usage.current().reader_id = reader.id
