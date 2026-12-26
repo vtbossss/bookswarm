@@ -11,6 +11,7 @@ export function SilkScreen({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <SilkStage
+      role="main"
       style={[
         styles.screen,
         {

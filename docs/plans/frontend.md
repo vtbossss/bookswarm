@@ -12,8 +12,9 @@ Kindle or in another app. They come to Blurt to say what stuck, and to hear it a
 ## Where we are
 
 - **Updated:** Dec 27, 2026
-- **Working on:** phases 1 to 3. The screens are built, and work in Chrome with the real
-  backend and the fake Sarvam. Nobody has tried them on an Android phone or in Safari
+- **Working on:** phases 1 to 6 are built, as far as they can go without books, entries and
+  recaps on the backend. They work in Chrome with the real backend and the fake Sarvam.
+  Nobody has tried them on an Android phone or in Safari
 - **Real today:** the reader's token, and turning a recording into words
 - **Kept on the device until its endpoint exists:** books, entries and recaps, in
   `src/lib/api/standIn.ts`. Book search knows only 16 sample books, the takeaways are the
@@ -44,9 +45,11 @@ The frontend lead still has to confirm these.
 - A new reading session after a gap of 3 hours: suggested yes. The app already does this.
 - No language question on first use: suggested yes. Built that way, with an Automatic choice
   in Settings.
+- `daily_limit` also for too many new guests from one address: suggested yes. The app needs no
+  change for it. After any daily limit, the app keeps the recording and sends it again by
+  itself the next time it opens.
 - `server_error` in the contract: in use, and the app shows it as "try again".
-- `apps/client/Makefile` has every command you asked for except `app-build-android`, which
-  comes in phase 5.
+- `apps/client/Makefile` has every command you asked for, also `app-build-android`.
 - Test recordings from Android and Chrome (1.10): not made yet. They need a real voice.
 
 ## Decided
@@ -215,7 +218,8 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
       real book
 - [x] 4.9 Tap to talk, and say what stuck
 - [x] 4.10 See your own words in the session, then "Add my book"
-- [ ] 4.11 Skip on every step, and replay it later from Settings
+- [ ] 4.11 Skip on every step, and replay it later from Settings. Every step can be skipped.
+      Left: the replay, once the story has sound
 - [x] 4.12 If they do not speak or the mic is refused, play the ready example
 
 **Settings**
@@ -232,7 +236,9 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
       GitHub builds it. Still to install on a real phone
 - [x] 5.3 App name, icon, splash screen and link preview. The icon is Three Spines from the
       logo shortlist, until the logo is chosen
-- [ ] 5.4 Go through every loading, empty, error and offline state
+- [x] 5.4 Go through every loading, empty, error and offline state. Also a wrong link, a
+      broken screen, and the smallest phone (320 pixels). Look again when the real books,
+      entries and recaps come
 - [ ] 5.5 Test on a small cheap Android phone, on mobile data, in a noisy room
 - [ ] 5.6 Watch 3 to 5 people use it without helping. Fix what stops them
 - [ ] 5.7 "Delete my data" in Settings. Deletes everything on the device. Left: also call
@@ -341,6 +347,8 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** Screens for slow loading, a wrong link and a crash. Tests check that every theme
+  is readable.
 - **Dec 27:** Sharing card: three looks, two shapes, and a picture to share or download.
 - **Dec 27:** First time: a sample story with a ready recap, on the first screen.
 - **Dec 27:** Settings: recap language, letters, theme, what happens to a voice, and delete my

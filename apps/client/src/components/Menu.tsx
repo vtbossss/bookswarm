@@ -1,5 +1,5 @@
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, space, useTheme } from '@/lib/theme';
 import { useIsWide } from '@/lib/useIsWide';
@@ -36,7 +36,8 @@ function MenuTab({ icon, label, isFocused, ...rest }: MenuTabProps) {
       role="link"
       aria-label={label}
       aria-current={isFocused ? 'page' : undefined}
-      aria-selected={isFocused}
+      // A browser has "current" for this, a phone does not
+      aria-selected={Platform.OS === 'web' ? undefined : isFocused}
       style={[
         wide ? styles.wideTab : styles.phoneTab,
         isFocused && { backgroundColor: theme.tint },

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BookCover } from '@/components/BookCover';
 import { Text } from '@/components/Text';
 import type { Book } from '@/lib/api/types';
+import { chosenButton } from '@/lib/chosen';
 import { currentBookId } from '@/lib/currentBook';
 import { radius, space, useTheme } from '@/lib/theme';
 
@@ -24,7 +25,7 @@ export function BookShelf({ books, current }: { books: Book[]; current: Book }) 
           <Pressable
             key={book.id}
             role="button"
-            aria-pressed={chosen}
+            {...chosenButton(chosen)}
             aria-label={book.title}
             onPress={() => currentBookId.set(() => book.id)}
             style={({ pressed }) => [styles.book, pressed && styles.pressed]}

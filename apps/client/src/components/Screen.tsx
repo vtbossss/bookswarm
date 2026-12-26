@@ -32,7 +32,8 @@ export function Screen({ title, back = false, children }: Props) {
         paddingRight: insets.right + edge,
       }}
     >
-      <View style={styles.column}>
+      {/* A screen in the menu is already inside the main part of the page */}
+      <View role={back ? 'main' : undefined} style={styles.column}>
         {back && <IconButton icon="back" label="Back" onPress={goBack} />}
         <Text role="heading" size={wide ? 'display' : 'title'} weight="medium">
           {title}
