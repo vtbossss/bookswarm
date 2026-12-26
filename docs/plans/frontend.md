@@ -26,6 +26,9 @@ Kindle or in another app. They come to Blurt to say what stuck, and to hear it a
 - [x] CORS (0.14), `POST /v1/readers` (0.12), `POST /v1/transcripts` (1.8) and Node 22.
 - [ ] **First: books and entries** (phase 2 of the contract), then recaps. The app already
       uses the shapes in the contract, so only the files in `src/lib/api` change.
+- [ ] `client_id` in each entry of `GET /v1/books/{id}/entries`. If the app closes after the
+      backend saves an entry and before the answer arrives, the app then knows that it can drop
+      the recording. Without it, the reader sees the same words twice until it is sent again.
 - [ ] The backend's public HTTPS address, needed to test on a real phone.
 - [ ] Ready-made audio for the sample book, in each demo language.
 - [ ] Reading inside the app is dropped: no "Start reading", no zen mode, no PDF reader.
@@ -327,6 +330,11 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** The recorder and the outbox are now checked in every order of taps, answers,
+  failures and closing the app, not only in the orders we thought of. It found two real
+  faults: a recording was called safe before it was on the disk, and a fast cancel and start
+  could stop the new recording. A browser test found a third: leaving Home while the
+  microphone was starting left it on. All three are fixed.
 - **Dec 27:** Talk, books, journal and recap screens built, with stand-ins on the device for
   the endpoints that do not exist yet. The reader's token and the words are real.
 - **Dec 26:** Phase 0 built: Expo app, menu, themes, fonts, API client and `make` commands.

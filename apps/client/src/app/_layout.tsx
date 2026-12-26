@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { getReaderToken } from '@/lib/api/reader';
-import { sendWaiting } from '@/lib/outbox';
+import { openOutbox } from '@/lib/outbox';
 import { loadPersisted } from '@/lib/persisted';
 import { queryClient } from '@/lib/queries';
 import {
@@ -27,7 +27,7 @@ export default function RootLayout() {
     Promise.all([loadSavedTheme(), font, loadPersisted()]).then(([themeId]) => {
       setSavedTheme(themeId);
       SplashScreen.hideAsync();
-      sendWaiting();
+      void openOutbox();
     });
     // Get it early, so the first recording does not wait. If it fails, the next call tries
     getReaderToken().catch(() => {});

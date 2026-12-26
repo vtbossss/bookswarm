@@ -3,8 +3,11 @@ import {
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
+  type AudioRecorder,
 } from 'expo-audio';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+
+import { recorderMachine, type Microphone } from './recorderMachine';
 
 /** Agreed in docs/api-contract.md. The backend refuses anything longer */
 export const MAX_SECONDS = 180;
@@ -21,16 +24,31 @@ const QUALITY = {
   web: { mimeType: 'audio/webm;codecs=opus', bitsPerSecond: 64_000 },
 };
 
-export type RecorderPhase =
-  | 'idle'
-  /** The browser or phone is asking to use the microphone */
-  | 'asking'
-  | 'recording'
-  | 'saving'
-  /** They said no to the microphone */
-  | 'refused'
-  /** There is no microphone, or it could not start */
-  | 'broken';
+/** A microphone that was pulled out never says that it stopped */
+const CLOSE_MS = 10_000;
+
+const microphoneOf = (recorder: AudioRecorder): Microphone => ({
+  ask: async () => (await requestRecordingPermissionsAsync()).granted,
+  open: async () => {
+    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+    await recorder.prepareToRecordAsync();
+    recorder.record();
+  },
+  close: async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooLong = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('It did not stop')), CLOSE_MS);
+    });
+    try {
+      await Promise.race([recorder.stop(), tooLong]);
+    } finally {
+      clearTimeout(timer);
+    }
+    await setAudioModeAsync({ allowsRecording: false });
+    if (!recorder.uri) throw new Error('No recording');
+    return recorder.uri;
+  },
+});
 
 export type Recorded = { uri: string; seconds: number };
 
@@ -39,56 +57,22 @@ const loudness = (decibels: number) => Math.min(1, Math.max(0, (decibels + 50) /
 
 export function useRecorder(onRecorded: (recorded: Recorded) => Promise<void>) {
   const recorder = useAudioRecorder(QUALITY);
-  const [phase, setPhase] = useState<RecorderPhase>('idle');
   const [seconds, setSeconds] = useState(0);
   const [levels, setLevels] = useState<number[]>([]);
-  // Changes on every start and cancel, so an old answer about the microphone is ignored
-  const attempt = useRef(0);
+  const machine = useMemo(() => recorderMachine(microphoneOf(recorder)), [recorder]);
+  const phase = useSyncExternalStore(machine.subscribe, machine.phase, machine.phase);
 
-  const start = useCallback(async () => {
-    const mine = ++attempt.current;
+  const start = useCallback(() => {
     setSeconds(0);
     setLevels([]);
-    setPhase('asking');
-    try {
-      const { granted } = await requestRecordingPermissionsAsync();
-      if (mine !== attempt.current) return;
-      if (!granted) {
-        setPhase('refused');
-        return;
-      }
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
-      if (mine !== attempt.current) {
-        await recorder.stop();
-        return;
-      }
-      setPhase('recording');
-    } catch {
-      if (mine === attempt.current) setPhase('broken');
-    }
-  }, [recorder]);
+    machine.start();
+  }, [machine]);
 
-  const stop = useCallback(async () => {
-    setPhase('saving');
-    const length = recorder.getStatus().durationMillis / 1000;
-    try {
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false });
-      if (!recorder.uri) throw new Error('No recording');
-      await onRecorded({ uri: recorder.uri, seconds: Math.round(length) });
-      setPhase('idle');
-    } catch {
-      setPhase('broken');
-    }
-  }, [recorder, onRecorded]);
-
-  const cancel = useCallback(() => {
-    attempt.current++;
-    setPhase('idle');
-    if (recorder.isRecording) recorder.stop().catch(() => {});
-  }, [recorder]);
+  const stop = useCallback(() => {
+    // Read now, because a closed recorder forgets it
+    const length = Math.round(recorder.getStatus().durationMillis / 1000);
+    machine.stop((uri) => onRecorded({ uri, seconds: length }));
+  }, [machine, recorder, onRecorded]);
 
   useEffect(() => {
     if (phase !== 'recording') return;
@@ -96,23 +80,13 @@ export function useRecorder(onRecorded: (recorded: Recorded) => Promise<void>) {
       const { durationMillis, metering } = recorder.getStatus();
       setSeconds(durationMillis / 1000);
       setLevels((all) => [...all, loudness(metering ?? -160)].slice(-LEVELS_SHOWN));
-      if (durationMillis >= MAX_SECONDS * 1000) void stop();
+      if (durationMillis >= MAX_SECONDS * 1000) stop();
     }, TICK_MS);
     return () => clearInterval(timer);
   }, [phase, recorder, stop]);
 
   // Leaving the screen turns the microphone off
-  useEffect(
-    () => () => {
-      attempt.current++;
-      try {
-        if (recorder.isRecording) recorder.stop().catch(() => {});
-      } catch {
-        // On a phone the recorder is already gone, and it stopped by itself
-      }
-    },
-    [recorder],
-  );
+  useEffect(() => machine.cancel, [machine]);
 
   const secondsLeft = Math.ceil(MAX_SECONDS - seconds);
   return {
@@ -122,6 +96,6 @@ export function useRecorder(onRecorded: (recorded: Recorded) => Promise<void>) {
     secondsLeft: secondsLeft <= WARN_SECONDS ? secondsLeft : null,
     start,
     stop,
-    cancel,
+    cancel: machine.cancel,
   };
 }

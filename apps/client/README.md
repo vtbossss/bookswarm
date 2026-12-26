@@ -15,6 +15,7 @@ client/
     │   ├── journal/         Record, see and correct saved notes
     │   ├── recap/           Play "previously in your book"
     │   └── sharing/         Sharing cards, only if there is time
+    ├── testing/             Helpers for tests
     └── lib/                 General helpers
         ├── api/             Every call to the backend
         └── theme/           Colours, sizes and fonts
@@ -52,4 +53,7 @@ Run these from the top folder. New here? Start with
 - **Replace a stand-in:** books, entries and recaps are kept on the device by
   `src/lib/api/standIn.ts`. When an endpoint exists, change only its file in `src/lib/api`
   to call it, as `transcripts.ts` does. Delete `standIn.ts` when nothing uses it.
+- **Change how recording or sending works:** edit `recorderMachine.ts` or `createOutbox.ts`,
+  then run `make app-test`. Those tests try every order of taps, answers and failures. When
+  one breaks a rule, they print the steps that lead there.
 - **Change the corners:** edit `radius` in `src/lib/theme/sizes.ts`.

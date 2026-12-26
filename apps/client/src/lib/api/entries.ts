@@ -42,7 +42,7 @@ export async function createEntry(entry: NewEntry): Promise<Entry> {
     recap_available: true,
     created_at: createdAt,
   };
-  saved.set((all) => ({
+  await saved.set((all) => ({
     ...all,
     entries: [...all.entries, created].sort((a, b) =>
       a.created_at.localeCompare(b.created_at),
@@ -63,7 +63,7 @@ export type EntryChange = Partial<Pick<Entry, 'takeaways' | 'chapter'>>;
 
 /** STAND-IN for `PATCH /v1/entries/{id}` */
 export async function updateEntry(id: string, change: EntryChange): Promise<Entry> {
-  saved.set((all) => ({
+  await saved.set((all) => ({
     ...all,
     entries: all.entries.map((entry) =>
       entry.id === id ? { ...entry, ...change } : entry,
@@ -76,7 +76,7 @@ export async function updateEntry(id: string, change: EntryChange): Promise<Entr
 
 /** STAND-IN for `DELETE /v1/entries/{id}` */
 export async function deleteEntry(id: string): Promise<void> {
-  saved.set((all) => ({
+  await saved.set((all) => ({
     ...all,
     entries: all.entries.filter((entry) => entry.id !== id),
   }));

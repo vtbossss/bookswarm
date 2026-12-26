@@ -57,3 +57,10 @@ export async function removeRecording(id: string): Promise<void> {
   inMemory.delete(id);
   await run('readwrite', (table) => table.delete(id)).catch(() => {});
 }
+
+/** Deletes every other recording, so no voice stays behind after a crash */
+export async function keepOnly(ids: string[]): Promise<void> {
+  const all = await run('readonly', (table) => table.getAllKeys()).catch(() => []);
+  const strays = all.map(String).filter((id) => !ids.includes(id));
+  await Promise.all(strays.map(removeRecording));
+}

@@ -27,3 +27,11 @@ export async function removeRecording(id: string): Promise<void> {
   const file = fileOf(id);
   if (file.exists) file.delete();
 }
+
+/** Deletes every other recording, so no voice stays behind after a crash */
+export async function keepOnly(ids: string[]): Promise<void> {
+  const kept = ids.map((id) => fileOf(id).uri);
+  for (const item of folder().list()) {
+    if (!kept.includes(item.uri)) item.delete();
+  }
+}
