@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { CatchCrash } from '@/components/Crash';
 import { getReaderToken } from '@/lib/api/reader';
 import { openOutbox } from '@/lib/outbox';
 import { loadPersisted } from '@/lib/persisted';
@@ -48,13 +49,15 @@ function Screens() {
   return (
     <>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          title: 'Blurt',
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      />
+      <CatchCrash>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            title: 'Blurt',
+            contentStyle: { backgroundColor: theme.background },
+          }}
+        />
+      </CatchCrash>
     </>
   );
 }

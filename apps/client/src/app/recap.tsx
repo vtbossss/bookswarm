@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
 
+import { Loading } from '@/components/Loading';
 import { SilkScreen } from '@/components/SilkScreen';
 import { RecapPanel } from '@/features/recap';
 import { goBack } from '@/lib/goBack';
@@ -8,7 +9,7 @@ import { askToTalk } from '@/lib/stage';
 
 export default function Recap() {
   const { book, books } = useCurrentBook();
-  if (books.isPending) return null;
+  if (books.isPending) return <Loading>Opening your books</Loading>;
   if (!book) return <Redirect href="/add-book" />;
   const talk = () => {
     askToTalk();

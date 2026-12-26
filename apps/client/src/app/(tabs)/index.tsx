@@ -15,6 +15,7 @@ import { Field } from '@/components/Field';
 import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { Loading } from '@/components/Loading';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { Silk, SilkStage } from '@/components/Silk';
@@ -35,7 +36,7 @@ export default function Home() {
   const wide = useIsWide();
   const { book, books } = useCurrentBook();
 
-  if (books.isPending) return null;
+  if (books.isPending) return <Loading>Opening your books</Loading>;
   if (books.isError) {
     return (
       <Screen title="Blurt">
@@ -237,7 +238,6 @@ function PhoneHome({ book }: { book: Book }) {
           </Text>
           <Pressable
             role="button"
-            aria-label="Open your last session"
             onPress={() => router.push('/session')}
             style={({ pressed }) => pressed && styles.pressed}
           >

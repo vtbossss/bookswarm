@@ -21,7 +21,6 @@ export function Setting({ title, value, children }: Props) {
     <>
       <Pressable
         role="button"
-        aria-label={value ? `${title}, ${value}` : title}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [
           styles.row,

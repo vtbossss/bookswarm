@@ -215,7 +215,8 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
       real book
 - [x] 4.9 Tap to talk, and say what stuck
 - [x] 4.10 See your own words in the session, then "Add my book"
-- [ ] 4.11 Skip on every step, and replay it later from Settings
+- [ ] 4.11 Skip on every step, and replay it later from Settings. Every step can be skipped.
+      Left: the replay, once the story has sound
 - [x] 4.12 If they do not speak or the mic is refused, play the ready example
 
 **Settings**
@@ -232,7 +233,9 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
       GitHub builds it. Still to install on a real phone
 - [x] 5.3 App name, icon, splash screen and link preview. The icon is Three Spines from the
       logo shortlist, until the logo is chosen
-- [ ] 5.4 Go through every loading, empty, error and offline state
+- [x] 5.4 Go through every loading, empty, error and offline state. Also a wrong link, a
+      broken screen, and the smallest phone (320 pixels). Look again when the real books,
+      entries and recaps come
 - [ ] 5.5 Test on a small cheap Android phone, on mobile data, in a noisy room
 - [ ] 5.6 Watch 3 to 5 people use it without helping. Fix what stops them
 - [ ] 5.7 "Delete my data" in Settings. Deletes everything on the device. Left: also call
@@ -341,6 +344,8 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** Screens for slow loading, a wrong link and a crash. Tests check that every theme
+  is readable.
 - **Dec 27:** Sharing card: three looks, two shapes, and a picture to share or download.
 - **Dec 27:** First time: a sample story with a ready recap, on the first screen.
 - **Dec 27:** Settings: recap language, letters, theme, what happens to a voice, and delete my

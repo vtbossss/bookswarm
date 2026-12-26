@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
+import { chosenButton } from '@/lib/chosen';
 import { radius, space, useTheme } from '@/lib/theme';
 import { dayOf } from '@/lib/time';
 import { useIsWide } from '@/lib/useIsWide';
@@ -29,7 +30,7 @@ export function SessionList({ sessions, selected, onOpen }: Props) {
           <Pressable
             key={key}
             role="button"
-            aria-selected={wide ? key === selected : undefined}
+            {...(wide && chosenButton(key === selected))}
             onPress={() => onOpen(key)}
             style={({ pressed }) => [
               styles.session,

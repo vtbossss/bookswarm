@@ -96,7 +96,7 @@ function Player({ recap, onTalk }: { recap: Recap; onTalk: () => void }) {
         ))}
         {recap.audio_url === null && (
           <Text size="small" color="#FFFFFF">
-            No sound yet. The voice comes when the backend can speak.
+            No sound yet. The voice comes soon.
           </Text>
         )}
       </ScrollView>

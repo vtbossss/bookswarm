@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { Loading } from '@/components/Loading';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -22,7 +23,7 @@ export default function Journal() {
   const wide = useIsWide();
   const { book, books, sessions, open, title, loading, failed, retry } = useSessions(at);
 
-  if (loading) return null;
+  if (loading) return <Loading>Opening your journal</Loading>;
   if (failed) {
     return (
       <Screen title="Journal">

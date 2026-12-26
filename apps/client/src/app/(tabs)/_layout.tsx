@@ -20,6 +20,7 @@ export default function TabsLayout() {
     <Tabs style={wide ? styles.wide : styles.phone}>
       {wide ? (
         <TabList
+          role="navigation"
           style={[
             styles.side,
             { backgroundColor: theme.background, paddingTop: insets.top + space.xxl },
@@ -36,6 +37,7 @@ export default function TabsLayout() {
         </TabList>
       ) : (
         <TabList
+          role="navigation"
           style={[
             styles.bar,
             {
@@ -52,7 +54,9 @@ export default function TabsLayout() {
           {menuTab('you')}
         </TabList>
       )}
-      <TabSlot style={styles.slot} />
+      <View role="main" style={styles.main}>
+        <TabSlot style={styles.slot} />
+      </View>
     </Tabs>
   );
 }
@@ -71,6 +75,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   gap: { flex: 1 },
+  main: { flex: 1, minWidth: 0 },
   // Without this, a wide screen pushes itself past the edge of the window
   slot: { flexShrink: 1, minWidth: 0 },
   bar: {
