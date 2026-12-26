@@ -20,6 +20,7 @@ const paths = {
   replay: 'M4.5 12a7.5 7.5 0 1 0 2.5-5.600M7 2.5v4.5h4.5',
   play: 'M8 5v14l11-7z',
   pause: 'M8 5v14M16 5v14',
+  share: 'M12 15V3.5M7.5 8L12 3.500L16.500 8M5 13v7.500h14V13',
   bin: 'M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13',
 } as const;
 

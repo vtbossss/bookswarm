@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -50,6 +51,16 @@ export function EntryView({ book, entry, latest, onEdit }: Props) {
           <Text size="small" weight="semibold" color={theme.accent} style={styles.fill}>
             Kept in your journal
           </Text>
+          <Pressable
+            role="button"
+            aria-label="Share this entry"
+            onPress={() =>
+              router.push({ pathname: '/share', params: { entry: entry.id } })
+            }
+            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+          >
+            <Icon name="share" color={theme.muted} size={19} />
+          </Pressable>
           <Pressable
             role="button"
             aria-label="Edit this entry"
@@ -109,13 +120,12 @@ function ChapterQuestion({ book, entry }: { book: Book; entry: Entry }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.lg },
-  header: { flexDirection: 'row', alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
   fill: { flex: 1 },
   edit: {
     width: tapTarget,
     height: tapTarget,
     marginVertical: -space.sm,
-    marginRight: -space.md,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
