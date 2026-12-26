@@ -12,8 +12,9 @@ Kindle or in another app. They come to Blurt to say what stuck, and to hear it a
 ## Where we are
 
 - **Updated:** Dec 27, 2026
-- **Working on:** phases 1 to 3. The screens are built, and work in Chrome with the real
-  backend and the fake Sarvam. Nobody has tried them on an Android phone or in Safari
+- **Working on:** phases 1 to 6 are built, as far as they can go without books, entries and
+  recaps on the backend. They work in Chrome with the real backend and the fake Sarvam.
+  Nobody has tried them on an Android phone or in Safari
 - **Real today:** the reader's token, and turning a recording into words
 - **Kept on the device until its endpoint exists:** books, entries and recaps, in
   `src/lib/api/standIn.ts`. Book search knows only 16 sample books, the takeaways are the
@@ -45,8 +46,7 @@ The frontend lead still has to confirm these.
 - No language question on first use: suggested yes. Built that way, with an Automatic choice
   in Settings.
 - `server_error` in the contract: in use, and the app shows it as "try again".
-- `apps/client/Makefile` has every command you asked for except `app-build-android`, which
-  comes in phase 5.
+- `apps/client/Makefile` has every command you asked for, also `app-build-android`.
 - Test recordings from Android and Chrome (1.10): not made yet. They need a real voice.
 
 ## Decided
