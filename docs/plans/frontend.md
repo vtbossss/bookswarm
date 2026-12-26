@@ -42,7 +42,8 @@ The frontend lead still has to confirm these.
 - 1 minute for each recording: suggested yes. The app still stops at 3 minutes, as in the
   contract. It is one number, `MAX_SECONDS` in `useRecorder.ts`. Change both sides together.
 - A new reading session after a gap of 3 hours: suggested yes. The app already does this.
-- No language question on first use: suggested yes. The app does not ask today.
+- No language question on first use: suggested yes. Built that way, with an Automatic choice
+  in Settings.
 - `server_error` in the contract: in use, and the app shows it as "try again".
 - `apps/client/Makefile` has every command you asked for except `app-build-android`, which
   comes in phase 5.
@@ -152,7 +153,8 @@ This is the riskiest part, so do it before designing more screens.
       On the web it stays in the browser
 - [ ] 1.8 Handle: microphone refused, no speech, weak connection, app closed while recording.
       Built. Still to check: the app closed while recording, on Android
-- [ ] 1.9 Pick a language on first use. Offer only the 10 Indian languages and English
+- [x] 1.9 No language question on first use. Blurt follows the language they speak, as the
+      backend side suggested. Settings offers only the 10 Indian languages and English
 - [ ] 1.10 Give the backend side test recordings from Android and Chrome, short and long
 
 **Watch out:** browsers only allow the microphone on HTTPS or `localhost`. A phone opening
@@ -206,7 +208,7 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 
 **First time**
 
-- [ ] 4.6 Pick a language
+- 4.6 is dropped. Nobody picks a language before they speak
 - [ ] 4.7 Hear a ready recap straight away. The audio is inside the app, so it is instant
 - [ ] 4.8 Open a sample book that already has entries
 - [ ] 4.9 Tap to talk, and say what stuck
@@ -216,7 +218,8 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 
 **Settings**
 
-- [ ] 4.13 Language, and native script or English letters
+- [x] 4.13 Recap language, and native script or English letters. Saved with `/v1/me`. The
+      backend starts to use them in its phases 2 and 3, and the app says so
 
 # Phase 5: Ready to submit
 
@@ -230,8 +233,9 @@ Items 4.1 to 4.5 were the reading mode, which is dropped.
 - [ ] 5.4 Go through every loading, empty, error and offline state
 - [ ] 5.5 Test on a small cheap Android phone, on mobile data, in a noisy room
 - [ ] 5.6 Watch 3 to 5 people use it without helping. Fix what stops them
-- [ ] 5.7 "Delete my data" in Settings
-- [ ] 5.8 Say plainly what happens to their voice: turned into text, then deleted by us
+- [ ] 5.7 "Delete my data" in Settings. Deletes everything on the device. Left: also call
+      `DELETE /v1/me`, once books and entries are on the backend
+- [x] 5.8 Say plainly what happens to their voice: turned into text, then deleted by us
 - [ ] 5.9 Record the demo video on a real phone: English book, Hinglish journal, two
       evenings. The whiteboard storyboard is the script
 - [ ] 5.10 Never write "any language" in the app or the video
@@ -332,6 +336,8 @@ Build in this order, together with the backend.
 
 Newest first.
 
+- **Dec 27:** Settings: recap language, letters, theme, what happens to a voice, and delete my
+  data.
 - **Dec 27:** GitHub builds the Android app file. The app has an icon, a splash screen and a
   link preview.
 - **Dec 27:** The recorder and the outbox are now checked in every order of taps, answers,

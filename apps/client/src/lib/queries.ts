@@ -12,6 +12,7 @@ import {
   updateEntry,
   type EntryChange,
 } from '@/lib/api/entries';
+import { changeSettings, getSettings, type Settings } from '@/lib/api/settings';
 import type { Book, BookMatch, Entry } from '@/lib/api/types';
 import { currentBookId } from '@/lib/currentBook';
 import { usePersisted } from '@/lib/persisted';
@@ -66,3 +67,21 @@ export const useUpdateEntry = () =>
 
 export const useDeleteEntry = () =>
   useMutation({ mutationFn: deleteEntry, onSuccess: refreshJournal });
+
+export const useSettings = () =>
+  useQuery({ queryKey: ['settings'], queryFn: getSettings });
+
+/** Shows the choice at once, and takes it back if it was not saved */
+export const useChangeSettings = () =>
+  useMutation({
+    mutationFn: changeSettings,
+    onMutate: async (change: Partial<Settings>) => {
+      await queryClient.cancelQueries({ queryKey: ['settings'] });
+      const before = queryClient.getQueryData<Settings>(['settings']);
+      if (before) queryClient.setQueryData(['settings'], { ...before, ...change });
+      return { before };
+    },
+    onError: (_error, _change, result) =>
+      queryClient.setQueryData(['settings'], result?.before),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['settings'] }),
+  });

@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-type Store = { load: () => Promise<void> };
+type Store = { load: () => Promise<void>; empty: () => Promise<void> };
 
 const stores: Store[] = [];
 
 /** Reads every saved value. Runs once, before the first screen */
 export const loadPersisted = () => Promise.all(stores.map((store) => store.load()));
+
+/** Puts every saved value back to its start */
+export const emptyPersisted = () => Promise.all(stores.map((store) => store.empty()));
 
 /** A value that stays on this phone or browser, and redraws the screens that use it */
 export function persisted<T>(key: string, initial: T) {
@@ -23,6 +26,7 @@ export function persisted<T>(key: string, initial: T) {
         // Unreadable, so start from the initial value
       }
     },
+    empty: () => store.set(() => initial),
     get: () => value,
     /** Shows the change at once. Wait for the promise only if it must survive a crash */
     set: (change: (current: T) => T): Promise<void> => {

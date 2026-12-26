@@ -16,7 +16,7 @@ const messages: Record<BackendStatus | 'checking', string> = {
   unreachable: 'The app cannot reach the backend',
 };
 
-/** Shows that the two halves can talk. For us, not for readers: remove it in phase 5 */
+/** Shows that the two halves can talk. For us, so it only shows while developing */
 export function BackendCard() {
   const { theme } = useTheme();
   const [status, setStatus] = useState<BackendStatus | 'checking'>('checking');

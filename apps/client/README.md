@@ -15,6 +15,7 @@ client/
     │   ├── reading-session/ Pick a book, and the sessions inside it
     │   ├── journal/         Record, see and correct saved notes
     │   ├── recap/           Play "previously in your book"
+    │   ├── settings/        Language, letters, theme and data
     │   └── sharing/         Sharing cards, only if there is time
     ├── testing/             Helpers for tests
     └── lib/                 General helpers
