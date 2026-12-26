@@ -1,5 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 
+import { SAMPLE_ID, sampleBook, sampleEntries } from './sample';
 import { booksWithEntries, catalogue, saved } from './standIn';
 import type { Book, BookMatch } from './types';
 
@@ -30,4 +31,17 @@ export async function addBook(match: BookMatch): Promise<Book> {
     books: [...all.books, { ...match, id, created_at: new Date().toISOString() }],
   }));
   return booksWithEntries().find((book) => book.id === id)!;
+}
+
+/** Puts the sample book on an empty shelf, with its ready-made entries */
+export async function addSampleBook(): Promise<Book> {
+  await saved.set((all) => {
+    if (all.books.some((book) => book.id === SAMPLE_ID)) return all;
+    const now = Date.now();
+    return {
+      books: [...all.books, { ...sampleBook, created_at: new Date(now).toISOString() }],
+      entries: [...sampleEntries(now), ...all.entries],
+    };
+  });
+  return booksWithEntries().find((book) => book.id === SAMPLE_ID)!;
 }
